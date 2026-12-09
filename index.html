@@ -1,1 +1,1385 @@
-<h1>Floria's Tech Lab - Work in progress</h1>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Floria's Tech Lab — Riparazioni Hardware, Microsaldatura & Console Modding</title>
+  <meta name="description" content="Laboratorio di riparazione elettronica a livello componente, microsaldatura SMD/BGA, console modding, ricondizionamento PC, Mac e smartphone." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-elevated: #121216;
+      --bg-card: #17171d;
+      --bg-card-hover: #1f1f27;
+      --border: #272732;
+      --border-accent: #3b82f6;
+      --text: #f4f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --green: #10b981;
+      --whatsapp: #25D366;
+      --radius: 16px;
+      --transition: 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Sfondo griglia tecnica */
+    .tech-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 40%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-orb {
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 680px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(59,130,246,0.16) 0%, rgba(16,185,129,0.05) 45%, transparent 70%);
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header / Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(9, 9, 11, 0.78);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+    }
+
+    .brand-text {
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text span {
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-card);
+      border-color: #3f3f4e;
+    }
+
+    /* Gestione Schermate (SPA) */
+    .view {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      padding-bottom: 80px;
+    }
+
+    .view.active {
+      display: block;
+      animation: viewIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes viewIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ================= HOME VIEW ================= */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      margin-bottom: 24px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      max-width: 820px;
+      margin: 0 auto 20px;
+    }
+
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, #60a5fa 0%, #38bdf8 50%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      color: var(--text-muted);
+      max-width: 650px;
+      margin: 0 auto 36px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 15px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 28px var(--accent-glow);
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 34px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-primary svg {
+      transition: transform 0.25s ease;
+    }
+
+    .btn-primary:hover svg {
+      transform: translateX(4px);
+    }
+
+    .btn-wa {
+      background: rgba(37, 211, 102, 0.12);
+      color: #4ade80;
+      border: 1px solid rgba(37, 211, 102, 0.3);
+      padding: 15px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn-wa:hover {
+      background: rgba(37, 211, 102, 0.2);
+      transform: translateY(-2px);
+    }
+
+    /* Feature Grid nella Home */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+      margin-top: 32px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: var(--transition);
+    }
+
+    .feature-card:hover {
+      border-color: #3f3f4e;
+      transform: translateY(-3px);
+      background: var(--bg-card-hover);
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+    }
+
+    .feature-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Banner Laboratorio / Come funziona */
+    .lab-box {
+      margin-top: 40px;
+      background: linear-gradient(145deg, var(--bg-card), #111116);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .lab-box {
+        grid-template-columns: 1fr;
+        padding: 24px;
+      }
+    }
+
+    .lab-box h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .lab-box p {
+      color: var(--text-muted);
+      font-size: 14.5px;
+      margin-bottom: 16px;
+    }
+
+    .specs-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .spec-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #d1d5db;
+    }
+
+    .direct-contact-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .direct-contact-card span {
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ================= EXPLORE VIEW (CAROSELLO + DRILLDOWN) ================= */
+    .explore-header {
+      padding: 36px 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .explore-title h2 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .explore-title p {
+      color: var(--text-muted);
+      font-size: 14.5px;
+    }
+
+    /* Controlli Carosello */
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .carousel-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .carousel-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Carosello Categorie */
+    .categories-track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scroll-snap-type: x mandatory;
+      padding: 8px 4px 20px;
+      scrollbar-width: none;
+    }
+
+    .categories-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-card {
+      flex: 0 0 230px;
+      scroll-snap-align: start;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .cat-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(59,130,246,0.18), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .cat-card:hover {
+      transform: translateY(-4px);
+      border-color: #4b5563;
+    }
+
+    .cat-card.active {
+      background: linear-gradient(160deg, #1a2234 0%, #14141a 100%);
+      border-color: var(--accent);
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.2);
+      transform: translateY(-4px);
+    }
+
+    .cat-card.active::before {
+      opacity: 1;
+    }
+
+    .cat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      color: var(--text);
+      transition: var(--transition);
+    }
+
+    .cat-card.active .cat-icon {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .cat-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .cat-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Step 2: Griglia Dispositivi */
+    .section-divider {
+      margin: 18px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .section-divider h3 {
+      font-size: 15px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #60a5fa;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .devices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .device-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .device-card:hover {
+      transform: translateY(-4px);
+      border-color: #4b5563;
+      background: var(--bg-card-hover);
+    }
+
+    .device-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+    }
+
+    .device-img-wrap {
+      height: 138px;
+      background: #101014;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .device-img-wrap img {
+      max-height: 105px;
+      max-width: 85%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.6));
+      transition: transform 0.35s ease;
+    }
+
+    .device-card:hover .device-img-wrap img {
+      transform: scale(1.06);
+    }
+
+    .device-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .device-info {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .device-info h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .device-info span {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Step 3: Pannello Servizi del Dispositivo Selezionato */
+    .services-panel {
+      margin-top: 28px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+      animation: fadeSlide 0.35s ease;
+    }
+
+    .services-panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .services-panel-header h3 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .services-panel-header p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .services-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .service-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .service-item:hover {
+      border-color: var(--accent);
+      background: #1d2230;
+      transform: translateX(3px);
+    }
+
+    .service-item.altro-item {
+      border-style: dashed;
+      border-color: #4b5563;
+    }
+
+    .service-item h5 {
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .service-item p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .service-arrow {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* Modale Azione Rapida (WhatsApp / Email) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 460px;
+      width: 100%;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: rgba(255,255,255,0.06);
+      border: none;
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .modal-close:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .modal-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #60a5fa;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .modal-box h3 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .modal-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13.5px;
+      color: #d1d5db;
+      margin: 16px 0 22px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-actions a {
+      justify-content: center;
+      width: 100%;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer a {
+      color: #93c5fd;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="tech-grid"></div>
+  <div class="glow-orb"></div>
+
+  <header>
+    <div class="container nav-inner">
+      <div class="brand" onclick="switchView('home')">
+        <div class="brand-logo">FTL</div>
+        <div class="brand-text">Floria's <span>Tech Lab</span></div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-ghost" id="navToggleBtn" onclick="toggleView()">Esplora Servizi</button>
+        <a class="btn-ghost" href="https://wa.me/393458708631?text=Ciao%20Mattia%2C%20ti%20contatto%20dal%20sito%20Floria's%20Tech%20Lab%20per%20un'informazione." target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== SCHERMATA 1: HOME ==================== -->
+  <main id="view-home" class="view active">
+    <div class="container">
+      <section class="hero">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          LABORATORIO ATTIVO • DIAGNOSTICA & RIPARAZIONI
+        </div>
+        <h1>Riparazioni hardware di precisione, <span class="gradient">senza compromessi.</span></h1>
+        <p>
+          Dal recupero di schede madri e microsaldature SMD/BGA al modding di console, ricondizionamento PC/Mac e riparazione smartphone. Interventi mirati a livello componente per riportare in vita i tuoi dispositivi.
+        </p>
+        <div class="hero-cta-group">
+          <button class="btn-primary" onclick="switchView('explore')">
+            Scegli dispositivo e servizio
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </button>
+          <a class="btn-wa" href="https://wa.me/393458708631?text=Ciao%20Mattia%2C%20vorrei%20chiedere%20un%20preventivo%20per%20una%20riparazione." target="_blank" rel="noopener">
+            Scrivimi su WhatsApp
+          </a>
+        </div>
+      </section>
+
+      <section class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">SMD</div>
+          <h3>Microsaldatura & Schede Madri</h3>
+          <p>Sostituzione porte HDMI/USB-C, connettori FPC, fusibili, IC di ricarica e ricerca cortocircuiti al microscopio.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">MOD</div>
+          <h3>Console & Retrogaming</h3>
+          <p>Pulizia profunda, pasta termica ad alte prestazioni, installazione modchip, custom firmware e recupero console bloccate.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">SYS</div>
+          <h3>PC, Mac & Smartphone</h3>
+          <p>Upgrade SSD/RAM, sostituzione display e batterie, risoluzione problemi di avvio, surriscaldamento e software.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">LAB</div>
+          <h3>Qualsiasi Dispositivo</h3>
+          <p>Controller con drift, schede elettroniche, alimentatori, periferiche custom: se ha un circuito, lo analizziamo.</p>
+        </div>
+      </section>
+
+      <section class="lab-box">
+        <div>
+          <h2>Come funziona il laboratorio</h2>
+          <p>
+            Niente sostituzioni inutili dell'intera scheda quando si può riparare il singolo guasto. Seleziona il tuo dispositivo nella sezione interattiva per vedere gli interventi più comuni, oppure descrivimi direttamente il problema per una valutazione rapida.
+          </p>
+          <div class="specs-tags">
+            <span class="spec-tag">Diagnostica Component-Level</span>
+            <span class="spec-tag">Ricambi Selezionati</span>
+            <span class="spec-tag">Preventivo Chiaro</span>
+            <span class="spec-tag">Supporto Diretto</span>
+          </div>
+        </div>
+        <div class="direct-contact-card">
+          <span>Contatto Diretto</span>
+          <a class="btn-wa" style="justify-content:center;" href="https://wa.me/393458708631?text=Ciao%20Mattia%2C%20ti%20contatto%20da%20Floria's%20Tech%20Lab." target="_blank" rel="noopener">
+            WhatsApp Business (+39 345 870 8631)
+          </a>
+          <a class="btn-ghost" style="justify-content:center; padding: 13px;" href="mailto:mattia@floriatechlab.it?subject=Richiesta%20informazioni%20-%20Floria's%20Tech%20Lab">
+            mattia@floriatechlab.it
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== SCHERMATA 2: ESPLORA INTERATTIVO ==================== -->
+  <main id="view-explore" class="view">
+    <div class="container">
+      <div class="explore-header">
+        <div class="explore-title">
+          <h2>Seleziona la categoria</h2>
+          <p>Scorri il carosello, scegli il dispositivo e clicca sul servizio per contattarmi con i dettagli già pronti.</p>
+        </div>
+        <div class="carousel-controls">
+          <button class="btn-ghost" onclick="switchView('home')">← Home</button>
+          <button class="carousel-btn" onclick="scrollCarousel(-1)" aria-label="Precedente">‹</button>
+          <button class="carousel-btn" onclick="scrollCarousel(1)" aria-label="Successivo">›</button>
+        </div>
+      </div>
+
+      <!-- Carosello Categorie -->
+      <div class="categories-track" id="categoriesTrack"></div>
+
+      <!-- Griglia Dispositivi -->
+      <div class="section-divider">
+        <h3 id="devicesHeading">Dispositivi disponibili</h3>
+        <span style="font-size: 12px; color: var(--text-muted);" id="devicesCount"></span>
+      </div>
+      <div class="devices-grid" id="devicesGrid"></div>
+
+      <!-- Pannello Servizi -->
+      <div id="servicesContainer"></div>
+    </div>
+  </main>
+
+  <!-- Modale Contatto Rapido -->
+  <div class="modal-backdrop" id="contactModal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <span class="modal-tag" id="modalTag">RICHIESTA INTERVENTO</span>
+      <h3 id="modalTitle">Titolo Servizio</h3>
+      <p style="font-size: 13.5px; color: var(--text-muted);">Scegli come preferisci inviarmi la richiesta. Il messaggio è già compilato con dispositivo e servizio:</p>
+      <div class="modal-preview" id="modalPreview"></div>
+      <div class="modal-actions">
+        <a id="modalWaLink" class="btn-wa" target="_blank" rel="noopener">Invia su WhatsApp Business</a>
+        <a id="modalMailLink" class="btn-ghost" style="padding: 14px;">Invia tramite Email (mattia@floriatechlab.it)</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      © 2026 Floria's Tech Lab — Riparazioni Elettroniche, Microsaldatura & Modding • 
+      <a href="https://wa.me/393458708631" target="_blank" rel="noopener">WhatsApp</a> • 
+      <a href="mailto:mattia@floriatechlab.it">mattia@floriatechlab.it</a>
+    </div>
+  </footer>
+
+  <script>
+    // Helper per generare illustrazioni SVG pulite e sempre online per ogni device
+    function makeDeviceArt(label, accentColor, shapeType) {
+      let inner = '';
+      if (shapeType === 'console-tower') {
+        inner = `<rect x="72" y="20" width="56" height="90" rx="8" fill="#1e222d" stroke="${accentColor}" stroke-width="2.5"/>
+                 <line x1="84" y1="32" x2="84" y2="98" stroke="${accentColor}" stroke-width="2" opacity="0.8"/>
+                 <circle cx="112" cy="95" r="3" fill="${accentColor}"/>`;
+      } else if (shapeType === 'handheld') {
+        inner = `<rect x="34" y="38" width="132" height="54" rx="14" fill="#1e222d" stroke="${accentColor}" stroke-width="2.5"/>
+                 <rect x="56" y="45" width="88" height="40" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                 <circle cx="45" cy="57" r="4" fill="${accentColor}"/>
+                 <circle cx="155" cy="65" r="4" fill="${accentColor}"/>`;
+      } else if (shapeType === 'dualscreen') {
+        inner = `<rect x="58" y="20" width="84" height="42" rx="6" fill="#1e222d" stroke="${accentColor}" stroke-width="2.2"/>
+                 <rect x="58" y="68" width="84" height="42" rx="6" fill="#1e222d" stroke="${accentColor}" stroke-width="2.2"/>
+                 <rect x="68" y="26" width="64" height="30" rx="3" fill="#0f172a"/>
+                 <rect x="74" y="74" width="52" height="30" rx="3" fill="#0f172a"/>`;
+      } else if (shapeType === 'phone') {
+        inner = `<rect x="72" y="18" width="56" height="94" rx="11" fill="#1e222d" stroke="${accentColor}" stroke-width="2.5"/>
+                 <rect x="77" y="25" width="46" height="80" rx="6" fill="#0f172a"/>
+                 <circle cx="100" cy="22" r="2" fill="${accentColor}"/>`;
+      } else if (shapeType === 'laptop') {
+        inner = `<rect x="46" y="28" width="108" height="64" rx="6" fill="#1e222d" stroke="${accentColor}" stroke-width="2.5"/>
+                 <rect x="53" y="34" width="94" height="52" rx="3" fill="#0f172a"/>
+                 <path d="M34 94 H166 L160 102 H40 Z" fill="#334155"/>`;
+      } else if (shapeType === 'controller') {
+        inner = `<path d="M55 48 C55 38, 145 38, 145 48 L156 85 C158 95, 142 98, 134 86 L122 72 H78 L66 86 C58 98, 42 95, 44 85 Z" fill="#1e222d" stroke="${accentColor}" stroke-width="2.5"/>
+                 <circle cx="75" cy="56" r="6" fill="${accentColor}" opacity="0.85"/>
+                 <circle cx="125" cy="56" r="6" fill="${accentColor}" opacity="0.85"/>`;
+      } else {
+        inner = `<rect x="55" y="30" width="90" height="70" rx="10" fill="#1e222d" stroke="${accentColor}" stroke-width="2.5"/>
+                 <circle cx="100" cy="65" r="16" fill="none" stroke="${accentColor}" stroke-width="2"/>
+                 <line x1="68" y1="44" x2="82" y2="44" stroke="${accentColor}" stroke-width="2"/>`;
+      }
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 130">${inner}</svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const CATALOG = [
+      {
+        id: 'console',
+        name: 'Console',
+        subtitle: 'PlayStation, Nintendo, Xbox & Retro',
+        icon: '🎮',
+        devices: [
+          {
+            id: 'ps4',
+            name: 'PlayStation 4 (Fat / Slim / Pro)',
+            desc: 'Pulizia, HDMI, alimentare e software',
+            badge: 'POPOLARE',
+            img: makeDeviceArt('PS4', '#3b82f6', 'console-tower'),
+            services: [
+              { title: 'Pulizia completa + Pasta termica / Pad', desc: 'Rimozione polvere, sblocco ventola rumorosa e sostituzione pasta termica ad alte prestazioni.' },
+              { title: 'Sostituzione porta HDMI', desc: 'Microsaldatura nuovo connettore HDMI su scheda madre (nessun segnale video / pin piegati).' },
+              { title: 'Riparazione scheda madre / No Power', desc: 'Diagnosi cortocircuiti, alimentatore interno, IC video o problema BLOD.' },
+              { title: 'Upgrade SSD & Ripristino Sistema', desc: 'Sostituzione hard disk lento o danneggiato con SSD veloce e reinstallazione sistema.' },
+              { title: 'Altro intervento su PS4', desc: 'Lettore Blu-Ray, Wi-Fi/Bluetooth o problema specifico non in lista.', altro: true }
+            ]
+          },
+          {
+            id: 'ps5',
+            name: 'PlayStation 5',
+            desc: 'HDMI 2.1, Metallo Liquido & USB',
+            badge: 'NEXT-GEN',
+            img: makeDeviceArt('PS5', '#60a5fa', 'console-tower'),
+            services: [
+              { title: 'Sostituzione porta HDMI 2.1', desc: 'Rimozione ad aria calda e saldatura nuova porta HDMI originale rinforzata.' },
+              { title: 'Manutenzione Metallo Liquido & Dissipazione', desc: 'Pulizia condotti, ribilanciamento metallo liquido sull’APU e risoluzione spegnimenti improvvisi.' },
+              { title: 'Sostituzione porte USB / Connettori', desc: 'Riparazione porte anteriori o posteriori danneggiate.' },
+              { title: 'Altro intervento su PS5', desc: 'Lettore dischi, ventola, alimentazione o altro guasto.', altro: true }
+            ]
+          },
+          {
+            id: 'switch',
+            name: 'Nintendo Switch (V1 / V2 / Lite / OLED)',
+            desc: 'Modchip Picofly, USB-C, Schermo & Joy-Con',
+            badge: 'MICRO-SOLDER',
+            img: makeDeviceArt('Switch', '#ef4444', 'handheld'),
+            services: [
+              { title: 'Installazione Modchip (Picofly / RP2040)', desc: 'Microsaldatura al microscopio con configurazione Hekate / Atmosphère ed emuMMC.' },
+              { title: 'Sostituzione porta USB-C & IC Ricarica (M92T36)', desc: 'Riparazione console che non carica, non va in Dock o ha pin USB-C rotti.' },
+              { title: 'Sostituzione Display LCD / OLED o Touch', desc: 'Riparazione vetro touch crepato o schermo danneggiato.' },
+              { title: 'Batteria, Lettore Cartucce o Slot MicroSD', desc: 'Sostituzione componenti usurati o connettori FPC sulla scheda madre.' },
+              { title: 'Altro intervento su Nintendo Switch', desc: 'Schermata blu/arancione, surriscaldamento o altro problema.', altro: true }
+            ]
+          },
+          {
+            id: 'psvita-psp',
+            name: 'PS Vita & PSP',
+            desc: 'Custom Firmware, USB-C Mod & Restauro',
+            badge: 'MOD & RESTAURO',
+            img: makeDeviceArt('PS Vita', '#38bdf8', 'handheld'),
+            services: [
+              { title: 'Custom Firmware & Configurazione SD2Vita', desc: 'Modifica software completa (Enso / ARK-4), giochi e memoria espansa.' },
+              { title: 'Modifica porta USB-C (PS Vita 1000)', desc: 'Sostituzione connettore proprietario con porta USB-C moderna.' },
+              { title: 'Sostituzione Schermo, Analogici o Batteria', desc: 'Eliminazione drift, schermi ingialliti e batterie esauste.' },
+              { title: 'Altro intervento su PS Vita / PSP', desc: 'Tasti non funzionanti, scocca o problemi di accensione.', altro: true }
+            ]
+          },
+          {
+            id: '3ds-wiiu',
+            name: 'Nintendo 3DS / 2DS / Wii U',
+            desc: 'CFW Luma3DS / Aroma, Schermi & Cerniere',
+            badge: 'CUSTOM FW',
+            img: makeDeviceArt('3DS / Wii U', '#a855f7', 'dualscreen'),
+            services: [
+              { title: 'Custom Firmware (Luma3DS / Aroma)', desc: 'Sblocco completo, region-free, backup e homebrew.' },
+              { title: 'Riparazione schermi, flat o cerniere', desc: 'Sostituzione display superiore/inferiore e cavi flat danneggiati.' },
+              { title: 'Porta di ricarica, batterie e analogico', desc: 'Ripristino completo della console portatile o GamePad Wii U.' },
+              { title: 'Altro intervento su 3DS / Wii U / Wii', desc: 'Qualsiasi altro guasto hardware o software.', altro: true }
+            ]
+          },
+          {
+            id: 'console-altro',
+            name: 'Xbox / Console Retro / Altro',
+            desc: 'Xbox Series/One, PS1/PS2/PS3, Game Boy...',
+            badge: 'TUTTE LE CONSOLE',
+            img: makeDeviceArt('Altro Console', '#10b981', 'other'),
+            services: [
+              { title: 'Riparazione Xbox (One / Series S / Series X)', desc: 'Porta HDMI, pulizia interna, alimentazione o lettore.' },
+              { title: 'Restauro & Mod Console Retro', desc: 'Recap condensatori, pulizia schede, modifiche video e batterie salvataggi.' },
+              { title: 'Descrivi la tua console e il problema', desc: 'Scrivimi che modello hai e cosa succede per avere un preventivo.', altro: true }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'smartphone',
+        name: 'Smartphone',
+        subtitle: 'iPhone, Samsung Galaxy & Android',
+        icon: '📱',
+        devices: [
+          {
+            id: 'iphone',
+            name: 'Apple iPhone',
+            desc: 'Schermi, Batterie, Connettori & Vetro',
+            badge: 'APPLE',
+            img: makeDeviceArt('iPhone', '#94a3b8', 'phone'),
+            services: [
+              { title: 'Sostituzione Display', desc: 'Schermo rotto, linee verdi/bianche o touch non funzionante.' },
+              { title: 'Sostituzione Batteria', desc: 'Ripristino autonomia originale per batterie usurate o gonfie.' },
+              { title: 'Connettore di ricarica / Microfono / Speaker', desc: 'Pulizia professionale o sostituzione flex di ricarica Lightning / USB-C.' },
+              { title: 'Recupero dati / Danni da liquidi', desc: 'Pulizia ad ultrasuoni scheda madre e diagnosi componenti in corto.' },
+              { title: 'Altro intervento su iPhone', desc: 'Fotocamere, tasti, scocca o problema specifico.', altro: true }
+            ]
+          },
+          {
+            id: 'samsung',
+            name: 'Samsung Galaxy',
+            desc: 'Serie S, A, Z, Note & Tablet',
+            badge: 'SAMSUNG',
+            img: makeDeviceArt('Galaxy', '#3b82f6', 'phone'),
+            services: [
+              { title: 'Sostituzione Schermo AMOLED', desc: 'Ricambi originali Service Pack o compatibili di alta qualità.' },
+              { title: 'Sostituzione Batteria & Back Cover', desc: 'Nuova batteria e risigillatura scocca posteriore.' },
+              { title: 'Porta USB-C & Scheda Ricarica', desc: 'Risoluzione messaggi "umidità rilevata" o ricarica lenta/assente.' },
+              { title: 'Altro intervento su Samsung', desc: 'Software, fotocamere, microfoni o altro guasto.', altro: true }
+            ]
+          },
+          {
+            id: 'android-altro',
+            name: 'Xiaomi, Oppo, Pixel & Altro',
+            desc: 'Qualsiasi brand smartphone o tablet',
+            badge: 'TUTTI I BRAND',
+            img: makeDeviceArt('Android', '#10b981', 'phone'),
+            services: [
+              { title: 'Sostituzione Display o Batteria', desc: 'Preventivo rapido in base al modello esatto del telefono.' },
+              { title: 'Riparazione Connettore USB-C / Tasti', desc: 'Sostituzione schedina inferiore o microsaldatura connettore.' },
+              { title: 'Sblocco software / Ripristino sistema', desc: 'Bootloop, recupero dati o reinstallazione firmware.' },
+              { title: 'Altro modello o problema smartphone', desc: 'Indicami marca, modello e difetto riscontrato.', altro: true }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'pcmac',
+        name: 'PC & Mac',
+        subtitle: 'Notebook, Desktop, MacBook & Workstation',
+        icon: '💻',
+        devices: [
+          {
+            id: 'macbook',
+            name: 'Apple MacBook (Air / Pro) & iMac',
+            desc: 'Schede logiche, Batterie, Display & macOS',
+            badge: 'MAC LAB',
+            img: makeDeviceArt('MacBook', '#38bdf8', 'laptop'),
+            services: [
+              { title: 'Riparazione Scheda Madre / No Power', desc: 'Diagnosi linee di alimentazione, IC di ricarica USB-C/MagSafe e danni da liquidi.' },
+              { title: 'Sostituzione Batteria, Display o Tastiera', desc: 'Ricambi testati per modelli Intel e Apple Silicon (M1/M2/M3).' },
+              { title: 'Pulizia interna, Pasta Termica & Upgrade', desc: 'Riduzione temperature, pulizia ventole e potenziamento SSD dove supportato.' },
+              { title: 'Altro intervento su Mac', desc: 'Installazione macOS, recupero dati o problema specifico.', altro: true }
+            ]
+          },
+          {
+            id: 'notebook',
+            name: 'Notebook Windows & Linux',
+            desc: 'Lenovo, Dell, Asus, HP, Acer, MSI...',
+            badge: 'LAPTOP',
+            img: makeDeviceArt('Notebook', '#60a5fa', 'laptop'),
+            services: [
+              { title: 'Sostituzione Schermo, Cerniere o Tastiera', desc: 'Riparazione cerniere spezzate, pannelli LCD/IPS rotti o tasti guasti.' },
+              { title: 'Connettore di ricarica (DC Jack / USB-C)', desc: 'Sostituzione o risaldature porta di alimentazione su scheda madre.' },
+              { title: 'Pulizia Dissipatore + Pasta Termica & Upgrade', desc: 'Aumento velocità con SSD NVMe, espansione RAM e abbassamento temperature.' },
+              { title: 'Formattazione, Ottimizzazione & Rimozione Virus', desc: 'Installazione pulita Windows/Linux con driver e backup dati.' },
+              { title: 'Altro intervento su Notebook', desc: 'Scheda madre, batteria o guasto non in elenco.', altro: true }
+            ]
+          },
+          {
+            id: 'desktop',
+            name: 'PC Desktop & Custom Build',
+            desc: 'Assemblaggio, Diagnosi & Upgrade',
+            badge: 'CUSTOM PC',
+            img: makeDeviceArt('Desktop PC', '#a855f7', 'console-tower'),
+            services: [
+              { title: 'Assemblaggio PC su misura & Cable Management', desc: 'Montaggio completo componenti, aggiornamento BIOS, test stabilità e curve ventole.' },
+              { title: 'Diagnosi PC che non si accende / Schermo nero', desc: 'Test alimentatore, scheda madre, RAM, GPU e CPU.' },
+              { title: 'Manutenzione completa & Repasting CPU/GPU', desc: 'Pulizia approfondita e sostituzione pasta termica/pad.' },
+              { title: 'Altro intervento su PC Fisso', desc: 'Upgrade componenti, dual-boot o problema hardware/software.', altro: true }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'controller',
+        name: 'Controller & Periferiche',
+        subtitle: 'DualSense, Xbox, Joy-Con, Tastiere & Audio',
+        icon: '🕹️',
+        devices: [
+          {
+            id: 'pad',
+            name: 'DualSense / DualShock 4 / Controller Xbox',
+            desc: 'Analogici TMR Anti-Drift, Grilletto & Porte',
+            badge: 'ZERO DRIFT',
+            img: makeDeviceArt('Controller', '#10b981', 'controller'),
+            services: [
+              { title: 'Upgrade Analogici Magnetici TMR / Hall Effect', desc: 'Sostituzione stick originali con sensori magnetici immuni al drift.' },
+              { title: 'Riparazione Grilletto L2/R2, Tasti o Porta USB-C', desc: 'Sostituzione molle, membrane conduttive o porta di ricarica.' },
+              { title: 'Batteria maggiorata & Pulizia interna', desc: 'Ripristino autonomia e pulizia completa scocca.' },
+              { title: 'Altro intervento su Controller', desc: 'Joy-Con Switch, controller Pro o modelli custom.', altro: true }
+            ]
+          },
+          {
+            id: 'periferiche-altro',
+            name: 'Tastiere Meccaniche, Cuffie & Altro',
+            desc: 'Switch, cavi, connettori jack/USB',
+            badge: 'CUSTOM',
+            img: makeDeviceArt('Periferiche', '#f59e0b', 'other'),
+            services: [
+              { title: 'Mod & Riparazione Tastiere Meccaniche', desc: 'Dissaldatura/saldatura switch, stabilizzatori, porte USB e modding acustico.' },
+              { title: 'Riparazione Cuffie & Cavi Audio', desc: 'Sostituzione jack 3.5mm, cavi tranciati o batterie cuffie wireless.' },
+              { title: 'Altra periferica o accessorio', desc: 'Scrivimi che dispositivo devi riparare o modificare.', altro: true }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'altro',
+        name: 'Altro & Elettronica',
+        subtitle: 'Schede elettroniche, Alimentatori & Progetti',
+        icon: '⚡',
+        devices: [
+          {
+            id: 'schede-generiche',
+            name: 'Schede Elettroniche & Dispositivi Vari',
+            desc: 'Riparazioni su misura e saldature',
+            badge: 'SU MISURA',
+            img: makeDeviceArt('Elettronica', '#3b82f6', 'other'),
+            services: [
+              { title: 'Riparazione Schede Elettroniche / Alimentatori', desc: 'Sostituzione condensatori, connettori strappati, piste interrotte e componenti SMD.' },
+              { title: 'Saldature su richiesta & Modifiche Hardware', desc: 'Hai già il ricambio e ti serve qualcuno attrezzato per saldarlo al microscopio.' },
+              { title: 'Richiesta personalizzata (Qualsiasi altro oggetto)', desc: 'Spiegami di cosa si tratta: valuto qualsiasi tipo di riparazione.', altro: true }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let activeCategoryId = CATALOG[0].id;
+    let activeDeviceId = null;
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      const btn = document.getElementById('navToggleBtn');
+      if (viewName === 'home') {
+        btn.textContent = 'Esplora Servizi';
+      } else {
+        btn.textContent = 'Torna alla Home';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleView() {
+      const isHome = document.getElementById('view-home').classList.contains('active');
+      switchView(isHome ? 'explore' : 'home');
+    }
+
+    function scrollCarousel(dir) {
+      const track = document.getElementById('categoriesTrack');
+      track.scrollBy({ left: dir * 260, behavior: 'smooth' });
+    }
+
+    function renderCategories() {
+      const track = document.getElementById('categoriesTrack');
+      track.innerHTML = CATALOG.map(cat => `
+        <div class="cat-card ${cat.id === activeCategoryId ? 'active' : ''}" onclick="selectCategory('${cat.id}')">
+          <div class="cat-icon" style="font-size: 22px;">${cat.icon}</div>
+          <h3>${cat.name}</h3>
+          <p>${cat.subtitle}</p>
+        </div>
+      `).join('');
+    }
+
+    function selectCategory(catId) {
+      activeCategoryId = catId;
+      activeDeviceId = null;
+      renderCategories();
+      renderDevices();
+      document.getElementById('servicesContainer').innerHTML = '';
+    }
+
+    function renderDevices() {
+      const category = CATALOG.find(c => c.id === activeCategoryId);
+      const grid = document.getElementById('devicesGrid');
+      document.getElementById('devicesHeading').textContent = `Categoria: ${category.name} — Scegli il dispositivo`;
+      document.getElementById('devicesCount').textContent = `${category.devices.length} opzioni`;
+
+      grid.innerHTML = category.devices.map(dev => `
+        <div class="device-card ${dev.id === activeDeviceId ? 'selected' : ''}" onclick="selectDevice('${dev.id}')">
+          <div class="device-img-wrap">
+            <span class="device-badge">${dev.badge}</span>
+            <img src="${dev.img}" alt="${dev.name}" loading="lazy" />
+          </div>
+          <div class="device-info">
+            <h4>${dev.name}</h4>
+            <span>${dev.desc}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Se la categoria ha un solo elemento (es. "Altro"), aprilo subito automaticamente
+      if (category.devices.length === 1 && !activeDeviceId) {
+        selectDevice(category.devices[0].id, false);
+      }
+    }
+
+    function selectDevice(devId, shouldScroll = true) {
+      activeDeviceId = devId;
+      renderDevices();
+
+      const category = CATALOG.find(c => c.id === activeCategoryId);
+      const device = category.devices.find(d => d.id === devId);
+      const container = document.getElementById('servicesContainer');
+
+      container.innerHTML = `
+        <div class="services-panel">
+          <div class="services-panel-header">
+            <div>
+              <h3>Interventi per: ${device.name}</h3>
+              <p>Clicca sull'intervento che ti serve per aprire WhatsApp o Email con il messaggio già pronto.</p>
+            </div>
+          </div>
+          <div class="services-list">
+            ${device.services.map((srv, idx) => `
+              <div class="service-item ${srv.altro ? 'altro-item' : ''}" onclick="openContactModal('${device.name.replace(/'/g, "\\'")}', '${srv.title.replace(/'/g, "\\'")}')">
+                <div>
+                  <h5>${srv.title}</h5>
+                  <p>${srv.desc}</p>
+                </div>
+                <span class="service-arrow">→</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      if (shouldScroll) {
+        container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function openContactModal(deviceName, serviceTitle) {
+      const msg = `Ciao Mattia, ti contatto da Floria's Tech Lab.\nDispositivo: ${deviceName}\nRichiesta: ${serviceTitle}\n\nTi descrivo brevemente il problema: `;
+      const encodedMsg = encodeURIComponent(msg);
+      const encodedSubject = encodeURIComponent(`Richiesta preventivo: ${deviceName} - ${serviceTitle}`);
+
+      document.getElementById('modalTag').textContent = deviceName;
+      document.getElementById('modalTitle').textContent = serviceTitle;
+      document.getElementById('modalPreview').textContent = msg;
+
+      document.getElementById('modalWaLink').href = `https://wa.me/393458708631?text=${encodedMsg}`;
+      document.getElementById('modalMailLink').href = `mailto:mattia@floriatechlab.it?subject=${encodedSubject}&body=${encodedMsg}`;
+
+      document.getElementById('contactModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('contactModal').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'contactModal') closeModal();
+    }
+
+    // Inizializzazione
+    renderCategories();
+    renderDevices();
+  </script>
+</body>
+</html>
