@@ -131,7 +131,7 @@ const cl=v=>Math.max(0,Math.min((n-1)*A,v)),ix=()=>Math.round(a/A);
 const set=()=>{rg.style.transform=`translateZ(${-R}px) rotateY(${-a}deg)`;const k=ix();cs.forEach((e,i)=>e.classList.toggle("on",i===k))};
 const go=d=>{a=cl(Math.round(a/A)*A+d*A);set()};
 st.addEventListener("pointerdown",e=>{dr=true;mv=0;x0=e.clientX;a0=a;rg.classList.add("d")},sg);
-addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-x0;mv=Math.max(mv,Math.abs(dx));a=cl(a0-dx*A/290);set()},sg);
+addEventListener("pointermove",e=>{if(!dr)return;const dx=e.clientX-x0;mv=Math.max(mv,Math.abs(dx));a=cl(a0-dx*A/(e.pointerType==="touch"?95:290));set()},sg);
 addEventListener("pointerup",()=>{if(!dr)return;dr=false;rg.classList.remove("d");a=cl(Math.round(a/A)*A);set()},sg);
 st.addEventListener("dragstart",e=>e.preventDefault(),sg);
 st.addEventListener("click",e=>{const c=e.target.closest(".cc");if(!c)return;if(mv>6){e.preventDefault();return}const k=+c.dataset.i;if(k!==ix()){e.preventDefault();go(k-ix())}},sg);
